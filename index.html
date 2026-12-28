@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti 💗</title>
+  <style>
+    :root {
+      --bg-top: #070b19;
+      --bg-bottom: #151c38;
+      --envelope: #f3e9dc;
+      --envelope-dark: #dfd0be;
+      --envelope-flap: #eadcc9;
+      --paper: #fcf8f2;
+      --ink: #242129;
+      --seal: #b9385d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top, var(--bg-bottom), var(--bg-top) 72%);
+      color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(360px, 90vw);
+      height: 235px;
+      perspective: 1100px;
+      cursor: pointer;
+      transition: transform 0.6s ease, opacity 0.45s ease;
+    }
+
+    .envelope-wrap.opened {
+      transform: translateY(155px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--envelope);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: visible;
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background:
+        linear-gradient(135deg, transparent 49.5%, var(--envelope-dark) 50%, var(--envelope-dark) 100%) left bottom / 52% 100% no-repeat,
+        linear-gradient(-135deg, transparent 49.5%, var(--envelope-dark) 50%, var(--envelope-dark) 100%) right bottom / 52% 100% no-repeat;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .envelope::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 62%;
+      background: var(--envelope);
+      clip-path: polygon(0 100%, 50% 18%, 100% 100%);
+      border-radius: 0 0 10px 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      background: var(--envelope-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .envelope-wrap.open .flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--seal);
+      color: #fff;
+      font-size: 25px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      z-index: 5;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .envelope-wrap:hover .seal {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .hint {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.92rem;
+      letter-spacing: 0.3px;
+      transition: opacity 0.3s ease;
+    }
+
+    .hint.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .letter-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -35%) scale(0.94);
+      width: min(540px, 92vw);
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: var(--paper);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease 0.25s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      z-index: 10;
+    }
+
+    .letter-card.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .letter-text {
+      font-size: clamp(1rem, 2.5vw, 1.12rem);
+      line-height: 1.72;
+      color: var(--ink);
+      word-wrap: break-word;
+    }
+
+    .close-btn {
+      margin-top: 22px;
+      display: inline-block;
+      background: transparent;
+      border: 1px solid rgba(36, 33, 41, 0.25);
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: rgba(36, 33, 41, 0.06);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <main class="scene">
+    <div class="envelope-wrap" id="envelopeWrap" role="button" tabindex="0" aria-label="Abrir sobre">
+      <div class="envelope">
+        <div class="flap"></div>
+        <button class="seal" id="sealBtn" type="button" aria-label="Abrir carta">💗</button>
+      </div>
+    </div>
+    <p class="hint" id="hint">Toca el sobre para abrir 💗</p>
+  </main>
+
+  <article class="letter-card" id="letterCard" aria-live="polite">
+    <p class="letter-text">amor miranos, un año y tres meses, que hermoso jsjss 💗 nunca me esperé llegar a esta etapa en nuestra vida, decir que ya llevo más de un año contigo y que seguimos amándonos y siguiendo adelante por nuestros sueños, se siente muy hermoso la verdad 💗, quiero que siempre miremos adelante, ese futuro que algún día tendremos, que sigamos adelante y que no nos rindamos, pueden pasar cosas malas, momentos feos, pero pasé lo que pase no prometo irme de tu lado, tomaré tu mano y seguiré adelante, todo nos hará más fuertes y unidos ya que haremos todo juntos, porque ya no estamos solos, sabemos que la otra persona está para nosotros, que siempre tendremos con quién contar y confiar, somos una pareja y eso nos hace únicos, que el amor y la confianza vallan de la mano, espero que sigamos siendo así, dos almas inseparables y que podamos ver un amanecer al lado del otro💗 🕷️ 🕸️ 🎀</p>
+    <button class="close-btn" id="closeBtn" type="button">Cerrar</button>
+  </article>
+
+  <script>
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(180, Math.floor((canvas.width * canvas.height) / 7000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02 + 0.005
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.alpha += s.speed;
+        const opacity = 0.35 + 0.65 * Math.abs(Math.sin(s.alpha));
+        ctx.fillStyle = `rgba(255, 255, 255, ${opacity.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    resizeCanvas();
+    drawStars();
+    window.addEventListener("resize", resizeCanvas);
+
+    const envelopeWrap = document.getElementById("envelopeWrap");
+    const letterCard = document.getElementById("letterCard");
+    const hint = document.getElementById("hint");
+    const closeBtn = document.getElementById("closeBtn");
+
+    function openEnvelope() {
+      envelopeWrap.classList.add("open");
+      hint.classList.add("hidden");
+      setTimeout(() => {
+        envelopeWrap.classList.add("opened");
+        letterCard.classList.add("visible");
+      }, 380);
+    }
+
+    function closeEnvelope() {
+      letterCard.classList.remove("visible");
+      setTimeout(() => {
+        envelopeWrap.classList.remove("opened");
+        envelopeWrap.classList.remove("open");
+        hint.classList.remove("hidden");
+      }, 280);
+    }
+
+    envelopeWrap.addEventListener("click", openEnvelope);
+    envelopeWrap.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+    closeBtn.addEventListener("click", closeEnvelope);
+  </script>
+</body>
+</html>
